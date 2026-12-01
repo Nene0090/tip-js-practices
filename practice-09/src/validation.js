@@ -70,3 +70,29 @@ export function parseFilters(searchParams) {
 
   return { completed, priority, categoryId, q };
 }
+export function validateTaskDraft(draft) {
+  if (draft === null || typeof draft !== 'object' || Array.isArray(draft)) {
+    return [{ field: 'body', message: 'Тело запроса должно быть JSON-объектом.' }];
+  }
+
+  const errors = [];
+  const { title, completed, priority } = draft;
+
+  if (title === undefined) {
+    errors.push({ field: 'title', message: 'Поле title обязательно.' });
+  } else if (typeof title !== 'string') {
+    errors.push({ field: 'title', message: 'Поле title должно быть строкой.' });
+  } else if (title.trim().length === 0) {
+    errors.push({ field: 'title', message: 'Поле title не может быть пустым.' });
+  }
+
+  if (completed !== undefined && typeof completed !== 'boolean') {
+    errors.push({ field: 'completed', message: 'Поле completed должно быть true или false.' });
+  }
+
+  if (priority !== undefined && !ALLOWED_PRIORITIES.has(priority)) {
+    errors.push({ field: 'priority', message: 'Поле priority: low, medium или high.' });
+  }
+
+  return errors;
+}

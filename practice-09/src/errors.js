@@ -13,11 +13,12 @@ export function errorHandler(error, req, res, next) {
   if (res.headersSent) return next(error);
   // Express декодирует :id до вызова маршрута.
   const invalidUri = error instanceof URIError;
+  const badJson = error?.type === 'entity.parse.failed';
   const known = error instanceof ApiError;
-  const status = invalidUri ? 400 : known ? error.status : 500;
+  const status = invalidUri || badJson ? 400 : known ? error.status : 500;
   const payload = {
-    code: invalidUri ? 'INVALID_ID' : known ? error.code : 'INTERNAL_ERROR',
-    message: invalidUri ? 'Некорректное кодирование id.' : known ? error.message : 'Внутренняя ошибка API.',
+    code: badJson ? 'INVALID_JSON' : invalidUri ? 'INVALID_ID' : known ? error.code : 'INTERNAL_ERROR',
+    message: badJson ? 'Тело запроса не является корректным JSON.' : invalidUri ? 'Некорректное кодирование id.' : known ? error.message : 'Внутренняя ошибка API.',
   };
   if (known && error.details !== undefined) payload.details = error.details;
   res.status(status).json({ error: payload });

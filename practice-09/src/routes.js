@@ -1,6 +1,6 @@
-import { Router } from 'express';
-import { ApiError } from './errors.js';
-import { parsePositiveId, parseFilters } from './validation.js';
+import express, { Router } from 'express';
+import { ApiError, notImplemented } from './errors.js';
+import { parsePositiveId, parseFilters, validateTaskDraft } from './validation.js';
 
 const ALLOW = 'GET, HEAD, OPTIONS';
 
@@ -19,6 +19,17 @@ export function createRouter(store) {
     const filters = parseFilters(url.searchParams);
     const data = store.listTasks(filters);
     res.json({ data, meta: { total: data.length, filters } });
+  });
+
+  router.post('/tasks', express.json(), (req, res) => {
+    const errors = validateTaskDraft(req.body);
+    if (errors.length > 0) {
+      throw new ApiError(400, 'VALIDATION_ERROR', 'Данные задачи некорректны.', { errors });
+    }
+    if (typeof store.createTask !== 'function') notImplemented('store.createTask');
+    const { title, completed = false, priority = 'medium' } = req.body;
+    const task = store.createTask({ ...req.body, title: title.trim(), completed, priority });
+    res.status(201).json({ data: task });
   });
 
   router.get('/tasks/:id', (req, res) => {
