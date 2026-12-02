@@ -1,12 +1,28 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ПР8 — Задачи на React</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <title>API ПР9</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f4f4f9; }
+        h1 { color: #333; }
+        pre { background: white; padding: 15px; border-radius: 5px; border: 1px solid #ccc; }
+        a { color: #007bff; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Сервер ПР9 работает!</h1>
+    <p>Проверка API: <a href="/api/tasks?completed=true">Список выполненных задач (GET)</a></p>
+    <h3>Ответ сервера:</h3>
+    <pre id="output">Загрузка...</pre>
+
+    <script>
+        fetch('/api/tasks?completed=true')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('output').textContent = JSON.stringify(data, null, 2);
+            })
+            .catch(err => document.getElementById('output').textContent = err);
+    </script>
+</body>
 </html>

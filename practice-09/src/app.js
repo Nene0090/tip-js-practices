@@ -20,6 +20,7 @@ export function createApp({ store = createStore() } = {}) {
     next();
   });
   app.use('/api', createRouter(store));
+  app.use(express.static('src'));
   app.use((req, res, next) => next(new ApiError(404, 'ROUTE_NOT_FOUND', 'Маршрут не найден.')));
   app.use(errorHandler);
   return app;
