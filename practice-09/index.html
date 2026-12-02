@@ -2,27 +2,79 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>API ПР9</title>
+    <title>Задачи: React и API</title>
     <style>
-        body { font-family: Arial; padding: 20px; background: #f4f4f9; }
-        h1 { color: #333; }
-        pre { background: white; padding: 15px; border-radius: 5px; border: 1px solid #ccc; }
-        a { color: #007bff; text-decoration: none; font-weight: bold; }
+        body { font-family: Arial, sans-serif; background: #f4f4f9; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: #2c3e50; }
+        .card { background: white; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .completed { border-left: 5px solid #2ecc71; }
+        .pending { border-left: 5px solid #e74c3c; }
+        .btn { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; color: white; background: #3498db; }
+        .btn:hover { background: #2980b9; }
+        .filter-btns { margin-bottom: 20px; display: flex; gap: 10px; }
+        .filter-btn { background: #bdc3c7; }
+        .filter-btn.active { background: #2f6fed; }
+        .task-status { font-size: 12px; font-weight: bold; text-transform: uppercase; }
+        .status-done { color: #2ecc71; }
+        .status-work { color: #e74c3c; }
     </style>
 </head>
 <body>
-    <h1>Сервер ПР9 работает!</h1>
-    <p>Проверка API: <a href="/api/tasks?completed=true">Список выполненных задач (GET)</a></p>
-    <h3>Ответ сервера:</h3>
-    <pre id="output">Загрузка...</pre>
+    <div class="container">
+        <h1>Мои задачи (ПР9)</h1>
+        
+        <div class="filter-btns">
+            <button class="btn filter-btn active" onclick="loadTasks('')">Все</button>
+            <button class="btn filter-btn" onclick="loadTasks('false')">В работе</button>
+            <button class="btn filter-btn" onclick="loadTasks('true')">Завершенные</button>
+        </div>
+
+        <div id="task-list">Загрузка...</div>
+    </div>
 
     <script>
-        fetch('/api/tasks?completed=true')
-            .then(res => res.json())
-            .then(data => {
-                document.getElementById('output').textContent = JSON.stringify(data, null, 2);
-            })
-            .catch(err => document.getElementById('output').textContent = err);
+        async function loadTasks(completedFilter) {
+            document.getElementById('task-list').innerHTML = '<p>Загрузка данных...</p>';
+            
+            let url = '/api/tasks';
+            if (completedFilter !== '') {
+                url += '?completed=' + completedFilter;
+            }
+
+            try {
+                const response = await fetch(url);
+                const result = await response.json();
+                const tasks = result.data;
+                
+                if (tasks.length === 0) {
+                    document.getElementById('task-list').innerHTML = '<p>Список задач пуст</p>';
+                    return;
+                }
+
+                let html = '';
+                tasks.forEach(task => {
+                    const statusClass = task.completed ? 'completed' : 'pending';
+                    const statusText = task.completed ? 'Завершена' : 'В работе';
+                    const textClass = task.completed ? 'status-done' : 'status-work';
+                    
+                    html += `
+                        <div class="card ${statusClass}">
+                            <h3>${task.title}</h3>
+                            <p class="task-status ${textClass}">Статус: ${statusText}</p>
+                            <p>Приоритет: ${task.priority} | Категория ID: ${task.categoryId}</p>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('task-list').innerHTML = html;
+            } catch (error) {
+                document.getElementById('task-list').innerHTML = '<p style="color:red">Ошибка загрузки данных</p>';
+            }
+        }
+
+        // Загружаем все задачи при открытии страницы
+        loadTasks('');
     </script>
 </body>
 </html>
