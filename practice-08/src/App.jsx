@@ -13,6 +13,7 @@ export default function App() {
   const data = useTaskData({ api, filters });
   const { tasks, categories, meta } = data.snapshot;
   const disabled = data.pending || data.status !== 'ready';
+  
 
   async function save(value) {
     setNotice('');
