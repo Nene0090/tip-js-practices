@@ -61,6 +61,9 @@ export function useTaskData({ api, filters }) {
     };
   }, [api, q, completed, priority, categoryId, revision]);
 
+  // Лог для задания 2: фиксирует смену асинхронных состояний
+  console.log(status === 'loading', snapshot.tasks.length, status);
+
   const refresh = () => {
     setRevision(previous => previous + 1);
   };
